@@ -1,2 +1,2 @@
-pywebview>=5.3
+pywebview>=6.2.1
 pyinstaller>=6.10
