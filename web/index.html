@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Remove AI Watermarks UI</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <h1>Remove AI Watermarks</h1>
+          <p class="subtitle">Desktop wrapper for the bundled CLI</p>
+        </div>
+        <div class="status-stack">
+          <span id="systemStatus" class="status-pill neutral">Checking system</span>
+          <span id="jobStatus" class="status-pill idle">Ready</span>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="panel path-panel">
+          <div class="field-row">
+            <label for="outputPath">Output folder</label>
+            <div class="path-control">
+              <input id="outputPath" type="text" spellcheck="false" />
+              <button id="chooseOutput" class="icon-button" title="Choose output folder">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 3v10m0 0 4-4m-4 4-4-4" />
+                  <path d="M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3" />
+                </svg>
+              </button>
+              <button id="openOutput" class="secondary-button" title="Open output folder">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M14 4h6v6" />
+                  <path d="m10 14 10-10" />
+                  <path d="M20 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h4" />
+                </svg>
+                Open
+              </button>
+            </div>
+          </div>
+          <div class="field-row">
+            <label for="hfToken">Hugging Face token</label>
+            <div class="token-control">
+              <input id="hfToken" type="password" spellcheck="false" placeholder="hf_... optional, used for model downloads" />
+              <button id="saveToken" class="secondary-button" title="Save token locally">Save</button>
+              <button id="clearToken" class="ghost-button" title="Clear saved token">Clear</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel setup-panel">
+          <div class="section-head compact">
+            <div>
+              <h2>Setup checks</h2>
+              <p class="muted">Missing pieces show a one-click install/download button.</p>
+            </div>
+            <button id="refreshSetup" class="secondary-button">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M21 12a9 9 0 0 1-15.4 6.4L3 16" />
+                <path d="M3 16h6v6" />
+                <path d="M3 12a9 9 0 0 1 15.4-6.4L21 8" />
+                <path d="M21 8h-6V2" />
+              </svg>
+              Refresh
+            </button>
+          </div>
+          <div id="setupList" class="setup-list"></div>
+        </section>
+
+        <section class="panel controls-panel">
+          <div class="control-group">
+            <label>Mode</label>
+            <div id="modeTabs" class="segmented" role="tablist">
+              <button data-mode="identify" type="button">Identify</button>
+              <button data-mode="visible" type="button">Visible</button>
+              <button data-mode="metadata" type="button">Metadata</button>
+              <button data-mode="invisible" type="button">Invisible</button>
+              <button data-mode="all" type="button">All</button>
+            </div>
+          </div>
+
+          <div id="diffusionOptions" class="diffusion-grid">
+            <div class="control-group">
+              <label for="speedPreset">Speed preset</label>
+              <select id="speedPreset">
+                <option value="fast">Fast GPU</option>
+                <option value="balanced">Balanced</option>
+                <option value="quality">Quality</option>
+                <option value="custom">Custom</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label for="pipeline">Pipeline</label>
+              <select id="pipeline">
+                <option value="sdxl">sdxl</option>
+                <option value="controlnet">controlnet</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label for="device">Device</label>
+              <select id="device">
+                <option value="auto">auto</option>
+                <option value="cuda">cuda</option>
+                <option value="cpu">cpu</option>
+                <option value="mps">mps</option>
+                <option value="xpu">xpu</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label for="maxResolution">Max resolution</label>
+              <input id="maxResolution" type="number" min="0" step="64" value="1536" />
+            </div>
+            <div class="control-group">
+              <label for="steps">Steps</label>
+              <input id="steps" type="number" min="1" step="1" value="30" />
+            </div>
+            <div class="control-group">
+              <label for="humanize">Humanize</label>
+              <input id="humanize" type="number" min="0" step="0.5" value="0" />
+            </div>
+          </div>
+        </section>
+
+        <section class="panel source-panel">
+          <div class="section-head">
+            <div>
+              <h2>Input</h2>
+              <p id="inputSummary">No images selected</p>
+            </div>
+            <div class="toolbar">
+              <button id="chooseFiles" class="primary-button">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <path d="M14 2v6h6" />
+                  <path d="M9 15h6" />
+                </svg>
+                Choose images
+              </button>
+              <button id="chooseFolder" class="secondary-button">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2h6.5A2.5 2.5 0 0 1 21 9.5v7A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5z" />
+                </svg>
+                Choose folder
+              </button>
+              <label class="checkbox-row" title="Scan subfolders too">
+                <input id="recursive" type="checkbox" />
+                Recursive
+              </label>
+              <button id="clearFiles" class="ghost-button">Clear</button>
+            </div>
+          </div>
+          <div id="fileList" class="file-list" aria-live="polite"></div>
+        </section>
+
+        <section class="panel run-panel">
+          <div class="run-actions">
+            <button id="startJob" class="run-button">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m8 5 11 7-11 7z" />
+              </svg>
+              Start
+            </button>
+            <button id="cancelJob" class="danger-button" disabled>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 6h12v12H6z" />
+              </svg>
+              Cancel
+            </button>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-meta">
+              <span id="progressLabel">0 / 0</span>
+              <span id="progressPercent">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="progressFill" class="progress-fill"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel queue-panel">
+          <div class="section-head compact">
+            <h2>Queue</h2>
+            <span id="queueTotals" class="muted">0 files</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>File</th>
+                  <th>Status</th>
+                  <th>Output</th>
+                </tr>
+              </thead>
+              <tbody id="queueBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel log-panel">
+          <div class="section-head compact">
+            <h2>Log</h2>
+            <button id="clearLog" class="ghost-button">Clear log</button>
+          </div>
+          <pre id="logOutput" aria-live="polite"></pre>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      window.AppBridge = {
+        receive(event) {
+          window.dispatchEvent(new CustomEvent("native-event", { detail: event }));
+        },
+      };
+    </script>
+    <script src="app.js"></script>
+  </body>
+</html>
